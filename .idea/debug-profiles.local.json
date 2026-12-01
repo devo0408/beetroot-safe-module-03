@@ -1,0 +1,10 @@
+{
+  "debug-profiles": [
+    {
+      "id": "140f0e46-7b57-4c88-bec3-216b6542f679",
+      "type": "gdb",
+      "name": "arm-none-eabi-gdb",
+      "executable": "/opt/ST/STM32CubeCLT_1.22.0/GNU-tools-for-STM32/bin/arm-none-eabi-gdb"
+    }
+  ]
+}
