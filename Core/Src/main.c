@@ -43,7 +43,8 @@
 TIM_HandleTypeDef htim3;
 
 /* USER CODE BEGIN PV */
-
+static volatile uint8_t enc_digit = 0;
+static volatile uint8_t enc_button_pressed = 0;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -56,7 +57,40 @@ static void MX_TIM3_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+/* KY-040 дає 4 відліки таймера на один клац. */
+#define ENC_COUNTS_PER_CLICK 4
+#define ENC_DIGITS           10
 
+/* Цифра 0..9. Таймер сам рахує по колу 0..39, тому 9 -> 0 і 0 -> 9 переходять апаратно. */
+static uint8_t Encoder_GetDigit(void)
+{
+  return (uint8_t)(__HAL_TIM_GET_COUNTER(&htim3) / ENC_COUNTS_PER_CLICK);
+}
+
+static void Encoder_Reset(void)
+{
+  __HAL_TIM_SET_COUNTER(&htim3, 0);
+}
+
+/* Повертає 1 один раз на кожне натискання (з простим антибрязкотом). */
+static uint8_t Encoder_ButtonClicked(void)
+{
+  static uint8_t prev_state = GPIO_PIN_SET;
+  static uint32_t last_change = 0;
+  uint8_t state = HAL_GPIO_ReadPin(ENC_SW_GPIO_Port, ENC_SW_Pin);
+  uint8_t clicked = 0;
+
+  if (state != prev_state && (HAL_GetTick() - last_change) > 20)
+  {
+    last_change = HAL_GetTick();
+    if (state == GPIO_PIN_RESET)
+    {
+      clicked = 1;
+    }
+    prev_state = state;
+  }
+  return clicked;
+}
 /* USER CODE END 0 */
 
 /**
@@ -90,7 +124,9 @@ int main(void)
   MX_GPIO_Init();
   MX_TIM3_Init();
   /* USER CODE BEGIN 2 */
-
+  __HAL_TIM_SET_AUTORELOAD(&htim3, ENC_DIGITS * ENC_COUNTS_PER_CLICK - 1);
+  HAL_TIM_Encoder_Start(&htim3, TIM_CHANNEL_ALL);
+  Encoder_Reset();
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -100,6 +136,13 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+    enc_digit = Encoder_GetDigit();
+
+    if (Encoder_ButtonClicked())
+    {
+      enc_button_pressed = 1;
+      Encoder_Reset();
+    }
   }
   /* USER CODE END 3 */
 }
@@ -177,7 +220,7 @@ static void MX_TIM3_Init(void)
   sConfig.IC2Polarity = TIM_ICPOLARITY_RISING;
   sConfig.IC2Selection = TIM_ICSELECTION_DIRECTTI;
   sConfig.IC2Prescaler = TIM_ICPSC_DIV1;
-  sConfig.IC2Filter = 0;
+  sConfig.IC2Filter = 15;
   if (HAL_TIM_Encoder_Init(&htim3, &sConfig) != HAL_OK)
   {
     Error_Handler();
