@@ -93,6 +93,7 @@ int main(void)
   /* USER CODE BEGIN 2 */
   App_Parameters app_params = {
     .encoder_htim = &htim3,
+    .pin_code = {1, 7, 1, 5},
   };
   App_Init(&app_params);
   /* USER CODE END 2 */

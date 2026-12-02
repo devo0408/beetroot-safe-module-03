@@ -47,6 +47,8 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user sources here
     Core/Src/app.c
     Core/Src/components/encoder.c
+    Core/Src/components/leds.c
+    Core/Src/components/relay.c
     Core/Src/components/seven_segment.c
 )
 
