@@ -1,10 +1,8 @@
 #include "seven_segment.h"
 #include "main.h"
 
-/* BLS-1106BB: загальний анод, сегменти A..G, DP на PB3..PB10 підряд.
-   Біт 0 = A ... біт 6 = G, біт 7 = DP; 1 означає "сегмент світиться". */
-#define SEG_SHIFT 3
-#define SEG_MASK  0xFFu
+#define SEG_SHIFT 3 // My segment pins on PB3 - PB10
+#define SEG_MASK  0xFFu // 1111 1111
 
 static const uint8_t seg_digits[] = {
   0x3F, /* 0 */
