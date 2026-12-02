@@ -21,6 +21,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "app.h"
 
 /* USER CODE END Includes */
 
@@ -43,8 +44,7 @@
 TIM_HandleTypeDef htim3;
 
 /* USER CODE BEGIN PV */
-static volatile uint8_t enc_digit = 0;
-static volatile uint8_t enc_button_pressed = 0;
+
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -57,74 +57,7 @@ static void MX_TIM3_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-/* KY-040 дає 4 відліки таймера на один клац. */
-#define ENC_COUNTS_PER_CLICK 4
-#define ENC_DIGITS           10
 
-/* Цифра 0..9. Таймер сам рахує по колу 0..39, тому 9 -> 0 і 0 -> 9 переходять апаратно. */
-static uint8_t Encoder_GetDigit(void)
-{
-  return (uint8_t)(__HAL_TIM_GET_COUNTER(&htim3) / ENC_COUNTS_PER_CLICK);
-}
-
-static void Encoder_Reset(void)
-{
-  __HAL_TIM_SET_COUNTER(&htim3, 0);
-}
-
-static uint8_t Encoder_ButtonClicked(void)
-{
-  static uint8_t prev_state = GPIO_PIN_SET;
-  static uint32_t last_change = 0;
-  uint8_t state = HAL_GPIO_ReadPin(ENC_SW_GPIO_Port, ENC_SW_Pin);
-  uint8_t clicked = 0;
-
-  if (state != prev_state && (HAL_GetTick() - last_change) > 20)
-  {
-    last_change = HAL_GetTick();
-    if (state == GPIO_PIN_RESET)
-    {
-      clicked = 1;
-    }
-    prev_state = state;
-  }
-  return clicked;
-}
-
-/* BLS-1106BB: загальний анод, сегменти A..G, DP на PB3..PB10 підряд.
-   Біт 0 = A ... біт 6 = G, біт 7 = DP; 1 означає "сегмент світиться". */
-#define SEG_SHIFT 3
-#define SEG_MASK  0xFFu
-
-static const uint8_t seg_digits[ENC_DIGITS] = {
-  0x3F, /* 0 */
-  0x06, /* 1 */
-  0x5B, /* 2 */
-  0x4F, /* 3 */
-  0x66, /* 4 */
-  0x6D, /* 5 */
-  0x7D, /* 6 */
-  0x07, /* 7 */
-  0x7F, /* 8 */
-  0x6F, /* 9 */
-};
-
-/* Загальний анод: сегмент світиться при 0 на піні, тому увімкнені сегменти скидаємо, решту ставимо в 1.
-   Один запис у BSRR оновлює всі 8 пінів одночасно. */
-static void Display_Segments(uint8_t segments)
-{
-  uint32_t off = (uint32_t)(~segments & SEG_MASK) << SEG_SHIFT;
-  uint32_t on  = (uint32_t)(segments & SEG_MASK) << SEG_SHIFT;
-  GPIOB->BSRR = off | (on << 16);
-}
-
-static void Display_Digit(uint8_t digit)
-{
-  if (digit < ENC_DIGITS)
-  {
-    Display_Segments(seg_digits[digit]);
-  }
-}
 /* USER CODE END 0 */
 
 /**
@@ -158,11 +91,10 @@ int main(void)
   MX_GPIO_Init();
   MX_TIM3_Init();
   /* USER CODE BEGIN 2 */
-  Display_Segments(0);
-  __HAL_TIM_SET_AUTORELOAD(&htim3, ENC_DIGITS * ENC_COUNTS_PER_CLICK - 1);
-  HAL_TIM_Encoder_Start(&htim3, TIM_CHANNEL_ALL);
-  Encoder_Reset();
-  Display_Digit(enc_digit);
+  App_Parameters app_params = {
+    .encoder_htim = &htim3,
+  };
+  App_Init(&app_params);
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -172,18 +104,7 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    uint8_t digit = Encoder_GetDigit();
-    if (digit != enc_digit)
-    {
-      enc_digit = digit;
-      Display_Digit(enc_digit);
-    }
-
-    if (Encoder_ButtonClicked())
-    {
-      enc_button_pressed = 1;
-      Encoder_Reset();
-    }
+    App_Loop();
   }
   /* USER CODE END 3 */
 }
