@@ -24,13 +24,14 @@ void SevenSeg_Clear(void)
   SevenSeg_ShowSegments(0);
 }
 
-/* Загальний анод: сегмент світиться при 0 на піні, тому увімкнені сегменти скидаємо, решту ставимо в 1.
-   Один запис у BSRR оновлює всі 8 пінів одночасно. */
+/*
+ * BSRR changes bit state only when 1 in a bit cell
+ */
 void SevenSeg_ShowSegments(uint8_t segments)
 {
-  uint32_t off = (uint32_t)(~segments & SEG_MASK) << SEG_SHIFT;
-  uint32_t on  = (uint32_t)(segments & SEG_MASK) << SEG_SHIFT;
-  GPIOB->BSRR = off | (on << 16);
+  uint32_t off = (uint32_t)(~segments & SEG_MASK) << SEG_SHIFT; // disable all bits except what we need
+  uint32_t on  = (uint32_t)(segments & SEG_MASK) << SEG_SHIFT; // enable all what we need
+  GPIOB->BSRR = off | (on << 16); // bit by bit "or" set all 8 bits at the same time
 }
 
 void SevenSeg_ShowDigit(uint8_t digit)

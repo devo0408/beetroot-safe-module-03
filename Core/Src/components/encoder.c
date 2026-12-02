@@ -1,17 +1,17 @@
 #include "encoder.h"
 
-/* KY-040 дає 4 відліки таймера на один клац. */
-#define ENC_COUNTS_PER_CLICK 4
+#define ENC_COUNTS_PER_CLICK 4 // 4 timer ticks for 1 click
 #define ENC_DEBOUNCE_MS      20
 
 static TIM_HandleTypeDef *enc_htim;
 
-/* Таймер рахує по колу 0..positions*4-1, тому перехід останньої позиції в 0 і назад відбувається апаратно. */
 void Encoder_Init(TIM_HandleTypeDef *htim, uint8_t positions)
 {
   enc_htim = htim;
+
   __HAL_TIM_SET_AUTORELOAD(enc_htim, positions * ENC_COUNTS_PER_CLICK - 1);
   HAL_TIM_Encoder_Start(enc_htim, TIM_CHANNEL_ALL);
+
   Encoder_Reset();
 }
 
