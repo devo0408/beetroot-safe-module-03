@@ -90,6 +90,41 @@ static uint8_t Encoder_ButtonClicked(void)
   }
   return clicked;
 }
+
+/* BLS-1106BB: загальний анод, сегменти A..G, DP на PB3..PB10 підряд.
+   Біт 0 = A ... біт 6 = G, біт 7 = DP; 1 означає "сегмент світиться". */
+#define SEG_SHIFT 3
+#define SEG_MASK  0xFFu
+
+static const uint8_t seg_digits[ENC_DIGITS] = {
+  0x3F, /* 0 */
+  0x06, /* 1 */
+  0x5B, /* 2 */
+  0x4F, /* 3 */
+  0x66, /* 4 */
+  0x6D, /* 5 */
+  0x7D, /* 6 */
+  0x07, /* 7 */
+  0x7F, /* 8 */
+  0x6F, /* 9 */
+};
+
+/* Загальний анод: сегмент світиться при 0 на піні, тому увімкнені сегменти скидаємо, решту ставимо в 1.
+   Один запис у BSRR оновлює всі 8 пінів одночасно. */
+static void Display_Segments(uint8_t segments)
+{
+  uint32_t off = (uint32_t)(~segments & SEG_MASK) << SEG_SHIFT;
+  uint32_t on  = (uint32_t)(segments & SEG_MASK) << SEG_SHIFT;
+  GPIOB->BSRR = off | (on << 16);
+}
+
+static void Display_Digit(uint8_t digit)
+{
+  if (digit < ENC_DIGITS)
+  {
+    Display_Segments(seg_digits[digit]);
+  }
+}
 /* USER CODE END 0 */
 
 /**
@@ -123,9 +158,11 @@ int main(void)
   MX_GPIO_Init();
   MX_TIM3_Init();
   /* USER CODE BEGIN 2 */
+  Display_Segments(0);
   __HAL_TIM_SET_AUTORELOAD(&htim3, ENC_DIGITS * ENC_COUNTS_PER_CLICK - 1);
   HAL_TIM_Encoder_Start(&htim3, TIM_CHANNEL_ALL);
   Encoder_Reset();
+  Display_Digit(enc_digit);
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -135,7 +172,12 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    enc_digit = Encoder_GetDigit();
+    uint8_t digit = Encoder_GetDigit();
+    if (digit != enc_digit)
+    {
+      enc_digit = digit;
+      Display_Digit(enc_digit);
+    }
 
     if (Encoder_ButtonClicked())
     {
