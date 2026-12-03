@@ -217,18 +217,15 @@ static void MX_GPIO_Init(void)
   __HAL_RCC_GPIOB_CLK_ENABLE();
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOA, GPIO_PIN_0|LED_R1_Pin|LED_R2_Pin|LED_R3_Pin
-                          |RELAY_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOA, LED_R1_Pin|LED_R2_Pin|LED_R3_Pin|RELAY_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOB, SEG_DP_Pin|LED_G1_Pin|LED_G2_Pin|LED_G3_Pin
                           |LED_G4_Pin|SEG_A_Pin|SEG_B_Pin|SEG_C_Pin
                           |SEG_D_Pin|SEG_E_Pin|SEG_F_Pin|SEG_G_Pin, GPIO_PIN_RESET);
 
-  /*Configure GPIO pins : PA0 LED_R1_Pin LED_R2_Pin LED_R3_Pin
-                           RELAY_Pin */
-  GPIO_InitStruct.Pin = GPIO_PIN_0|LED_R1_Pin|LED_R2_Pin|LED_R3_Pin
-                          |RELAY_Pin;
+  /*Configure GPIO pins : LED_R1_Pin LED_R2_Pin LED_R3_Pin RELAY_Pin */
+  GPIO_InitStruct.Pin = LED_R1_Pin|LED_R2_Pin|LED_R3_Pin|RELAY_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
@@ -237,7 +234,7 @@ static void MX_GPIO_Init(void)
   /*Configure GPIO pin : ENC_SW_Pin */
   GPIO_InitStruct.Pin = ENC_SW_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
   HAL_GPIO_Init(ENC_SW_GPIO_Port, &GPIO_InitStruct);
 
   /*Configure GPIO pins : SEG_DP_Pin LED_G1_Pin LED_G2_Pin LED_G3_Pin
