@@ -45,11 +45,17 @@ target_link_directories(${CMAKE_PROJECT_NAME} PRIVATE
 # Add sources to executable
 target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user sources here
+    Core/Src/app.c
+    Core/Src/components/encoder.c
+    Core/Src/components/leds.c
+    Core/Src/components/relay.c
+    Core/Src/components/seven_segment.c
 )
 
 # Add include paths
 target_include_directories(${CMAKE_PROJECT_NAME} PRIVATE
     # Add user defined include paths
+    Core/Inc/components
 )
 
 # Add project symbols (macros)

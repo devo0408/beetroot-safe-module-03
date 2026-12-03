@@ -57,6 +57,40 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
+#define LED_R1_Pin GPIO_PIN_1
+#define LED_R1_GPIO_Port GPIOA
+#define LED_R2_Pin GPIO_PIN_2
+#define LED_R2_GPIO_Port GPIOA
+#define LED_R3_Pin GPIO_PIN_3
+#define LED_R3_GPIO_Port GPIOA
+#define ENC_SW_Pin GPIO_PIN_0
+#define ENC_SW_GPIO_Port GPIOB
+#define SEG_DP_Pin GPIO_PIN_10
+#define SEG_DP_GPIO_Port GPIOB
+#define LED_G1_Pin GPIO_PIN_12
+#define LED_G1_GPIO_Port GPIOB
+#define LED_G2_Pin GPIO_PIN_13
+#define LED_G2_GPIO_Port GPIOB
+#define LED_G3_Pin GPIO_PIN_14
+#define LED_G3_GPIO_Port GPIOB
+#define LED_G4_Pin GPIO_PIN_15
+#define LED_G4_GPIO_Port GPIOB
+#define RELAY_Pin GPIO_PIN_8
+#define RELAY_GPIO_Port GPIOA
+#define SEG_A_Pin GPIO_PIN_3
+#define SEG_A_GPIO_Port GPIOB
+#define SEG_B_Pin GPIO_PIN_4
+#define SEG_B_GPIO_Port GPIOB
+#define SEG_C_Pin GPIO_PIN_5
+#define SEG_C_GPIO_Port GPIOB
+#define SEG_D_Pin GPIO_PIN_6
+#define SEG_D_GPIO_Port GPIOB
+#define SEG_E_Pin GPIO_PIN_7
+#define SEG_E_GPIO_Port GPIOB
+#define SEG_F_Pin GPIO_PIN_8
+#define SEG_F_GPIO_Port GPIOB
+#define SEG_G_Pin GPIO_PIN_9
+#define SEG_G_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
 
